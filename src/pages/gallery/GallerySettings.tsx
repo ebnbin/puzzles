@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { forgetEverything } from '../../engine/saves'
 import { openManual } from '../manual/Manual'
 import { manualHref, useLang, useStrings } from '../../i18n'
+import { checkOffline, downloadOffline, useOffline } from '../../offline'
 import Dialog from '../../ui/Dialog'
 import Icon from '../../ui/Icon'
 import { useScrollLock } from '../../ui/useScrollLock'
@@ -12,6 +13,66 @@ import { setShortcuts, useShortcuts } from '../puzzle/useShortcuts'
 import { COMMIT, COMMIT_URL } from '../../version'
 
 const ARMED_MS = 3000
+
+const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`
+
+function OfflineSetting() {
+  const t = useStrings()
+  const offline = useOffline()
+  useEffect(() => {
+    checkOffline()
+  }, [])
+
+  switch (offline.kind) {
+    case 'unsupported':
+      return null
+    case 'idle':
+    case 'checking':
+    case 'loading':
+    case 'ready':
+      return (
+        <div className="setting">
+          <span className="setting-text">
+            {t.settings.offline}
+            <em>
+              {offline.kind === 'loading'
+                ? t.settings.offlineLoading
+                : offline.kind === 'ready'
+                  ? t.settings.offlineReady
+                  : t.settings.offlineChecking}
+            </em>
+          </span>
+          {offline.kind === 'loading' && (
+            <span className="setting-value">
+              {Math.floor((offline.done / offline.total) * 100)}%
+            </span>
+          )}
+          {offline.kind === 'ready' && <Icon name="done" size={18} />}
+        </div>
+      )
+    case 'absent':
+    case 'stale':
+    case 'failed':
+      return (
+        <button type="button" className="setting setting-link" onClick={downloadOffline}>
+          <span className="setting-text">
+            {t.settings.offline}
+            <em>
+              {offline.kind === 'stale'
+                ? t.settings.offlineStale
+                : offline.kind === 'failed'
+                  ? t.settings.offlineFailed
+                  : t.settings.offlineHint}
+            </em>
+          </span>
+          {offline.kind === 'absent' && offline.bytes !== null && (
+            <span className="setting-value">{megabytes(offline.bytes)}</span>
+          )}
+          <Icon name="download" size={18} />
+        </button>
+      )
+  }
+}
 
 export default function GallerySettings({
   lockAt,
@@ -103,6 +164,8 @@ export default function GallerySettings({
           onChange={(e) => setShortcuts(e.target.checked)}
         />
       </label>
+
+      <OfflineSetting />
 
       <a
         className="setting setting-link"
