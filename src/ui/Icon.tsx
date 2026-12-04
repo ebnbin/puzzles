@@ -28,6 +28,7 @@ export type IconName =
   | 'sun'
   | 'moon'
   | 'trash'
+  | 'download'
   | 'copy'
   | 'arrowUp'
   | 'arrowDown'
@@ -286,6 +287,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M6.6 6.8 7.5 19a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l.9-12.2" />
       <path d="M10.4 10.4v6" />
       <path d="M13.6 10.4v6" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M12 3.8v11" />
+      <path d="m7.2 10 4.8 4.8 4.8-4.8" />
+      <path d="M4.8 19.8h14.4" />
     </>
   ),
   arrowUp: (
